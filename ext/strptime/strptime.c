@@ -418,7 +418,7 @@ strptime_exec0(void **pc, const char *fmt, const char *str, size_t slen,
     INSN_ENTRY(_5f)
     {
 	struct timespec ts;
-	struct tm tm;
+	struct tm tm = {0};
 	time_t t;
 	int gmt = gmtoff >= INT_MAX-1 ? INT_MAX-gmtoff : 2;
 	const char *r;
@@ -426,6 +426,7 @@ strptime_exec0(void **pc, const char *fmt, const char *str, size_t slen,
 	/* overwrite time */
 	if (year != INT_MAX) {
 	    tm.tm_year = year - 1900;
+	    tm.tm_isdst = -1;
 	    if (mon == -1) mon = 1;
 	setmonth:
 	    tm.tm_mon = mon - 1;

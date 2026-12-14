@@ -214,5 +214,10 @@ describe Strptime do
       pr = Strptime.new('%Y-%m-%d %H:%M:%S')
       expect(pr.exec('2016-12-11 00:00:00')).to eq(Time.local(2016,12,11,0,0,0))
     end
+
+    it 'parses a time repeated at the end of DST like Time.local' do
+      pr = Strptime.new('%Y-%m-%d %H:%M:%S')
+      expect(pr.exec('2016-11-06 01:30:00')).to eq(Time.local(2016,11,6,1,30,0))
+    end
   end
 end
