@@ -338,6 +338,9 @@ find_time_t(struct tm *tptr, int utc_p, time_t *tp)
 
 #if defined(HAVE_MKTIME)
     tm0 = *tptr;
+    /* Let mktime decide DST for the date: this is only the first guess, and
+       find_dst above still picks the side of a repeated time. */
+    tm0.tm_isdst = -1;
     if (!utc_p && (guess = mktime(&tm0)) != -1) {
         tm = GUESS(&guess);
         if (tm && tmcmp(tptr, tm) == 0) {
