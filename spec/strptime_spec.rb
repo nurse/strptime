@@ -217,7 +217,31 @@ describe Strptime do
 
     it 'parses a time repeated at the end of DST like Time.local' do
       pr = Strptime.new('%Y-%m-%d %H:%M:%S')
-      expect(pr.exec('2016-11-06 01:30:00')).to eq(Time.local(2016,11,6,1,30,0))
+      2.times do
+        expect(pr.exec('2016-11-06 01:30:00')).to eq(Time.local(2016,11,6,1,30,0))
+      end
+      expect(pr.execi('2016-11-06 01:30:00')).to eq(Time.local(2016,11,6,1,30,0).to_i)
+    end
+
+    it 'uses the current DST flag to resolve a repeated local time when the year is omitted' do
+      fmt = '%m-%d %H:%M:%S'
+      pr = Strptime.new(fmt)
+      tested_dst = false
+
+      [['America/Los_Angeles', 11, 1], ['Australia/Sydney', 4, 2]].each do |zone, mon, hour|
+        ENV['TZ'] = zone
+        now = Time.now
+        day = (1..7).find { |d| Time.local(now.year, mon, d).sunday? }
+        input = format('%02d-%02d %02d:30:00', mon, day, hour)
+        later = Time.local(now.year, mon, day, hour, 30)
+        earlier = later - 3600
+        next unless earlier.strftime(fmt) == input && later.strftime(fmt) == input
+
+        tested_dst ||= now.dst?
+        expect(pr.exec(input)).to eq(now.dst? ? earlier : later), zone
+      end
+
+      skip 'No repeated hour found in a zone currently observing DST' unless tested_dst
     end
   end
 end
