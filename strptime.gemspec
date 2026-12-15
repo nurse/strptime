@@ -11,8 +11,13 @@ Gem::Specification.new do |spec|
 
   spec.summary       = %q{a fast strptime/strftime engine.}
   spec.description   = %q{a fast strptime/strftime engine which uses VM.}
-  spec.homepage      = "https://github.com/nurse/strptime"
+  spec.homepage      = "https://github.com/fluent/strptime"
   spec.license       = "BSD-2-Clause"
+  spec.metadata      = {
+    "source_code_uri" => spec.homepage,
+    "bug_tracker_uri" => "#{spec.homepage}/issues",
+    "rubygems_mfa_required" => "true",
+  }
 
   spec.files         = `git ls-files -z`.split("\x0").reject { |f| f.match(%r{^(test|spec|features)/}) }
   spec.bindir        = "exe"

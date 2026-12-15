@@ -46,7 +46,7 @@ formatter.execi(now.to_i)  # 2017-12-28T22:24:31.000 +0000
 
 ## Contributing
 
-1. Fork it ( https://github.com/nurse/strptime/fork )
+1. Fork it ( https://github.com/fluent/strptime/fork )
 2. Create your feature branch (`git checkout -b my-new-feature`)
 3. Commit your changes (`git commit -am 'Add some feature'`)
 4. Push to the branch (`git push origin my-new-feature`)
