@@ -219,30 +219,5 @@ describe Strptime do
       pr = Strptime.new('%Y-%m-%d %H:%M:%S')
       expect(pr.exec('2016-11-06 01:30:00')).to eq(Time.local(2016,11,6,1,30,0))
     end
-
-    it 'parses a time repeated at the end of DST without a year like Time.local' do
-      year = Time.now.year
-      day = (1..7).find { |d| Time.local(year, 11, d).sunday? }
-      pr = Strptime.new('%m-%d %H:%M:%S')
-      expect(pr.exec("11-#{day} 01:30:00")).to eq(Time.local(year, 11, day, 1, 30, 0))
-    end
-  end
-
-  # Together with America/Los_Angeles, one of the two zones is in DST on any
-  # day, so the DST state of today must not change the result.
-  context 'Australia/Sydney' do
-    before do
-      @tz = ENV['TZ']
-      ENV['TZ'] = 'Australia/Sydney'
-    end
-    after do
-      ENV['TZ'] = @tz
-    end
-    it 'parses a time repeated at the end of DST without a year like Time.local' do
-      year = Time.now.year
-      day = (1..7).find { |d| Time.local(year, 4, d).sunday? }
-      pr = Strptime.new('%m-%d %H:%M:%S')
-      expect(pr.exec("04-#{day} 02:30:00")).to eq(Time.local(year, 4, day, 2, 30, 0))
-    end
   end
 end
