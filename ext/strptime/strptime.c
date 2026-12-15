@@ -470,8 +470,14 @@ strptime_exec0(void **pc, const char *fmt, const char *str, size_t slen,
 	    r = find_time_t(&tm, gmt, &t);
 	    if (r) fail();
 	    /* The offset of today is wrong for a date in the other season, and the
-	       offset at t moves a time in a DST gap. Keep the parsed wall clock. */
-	    if (keep_wall_clock) gmtoff = (int)(timegm_noleapsecond(&tm) - t);
+	       offset at t moves a time in a DST gap. Keep the parsed wall clock.
+	       Use the local time at t: in a right/ zone, t counts leap seconds. */
+	    if (keep_wall_clock) {
+		struct tm lt;
+		long off;
+		if (!localtime_with_gmtoff_zone(&t, &lt, &off, NULL)) fail();
+		gmtoff = (int)(off + timegm_noleapsecond(&tm) - timegm_noleapsecond(&lt));
+	    }
 	}
 	tsp->tv_sec = t;
 	tsp->tv_nsec = nsec;
