@@ -426,7 +426,6 @@ strptime_exec0(void **pc, const char *fmt, const char *str, size_t slen,
 	/* overwrite time */
 	if (year != INT_MAX) {
 	    tm.tm_year = year - 1900;
-	    tm.tm_isdst = -1;
 	    if (mon == -1) mon = 1;
 	setmonth:
 	    tm.tm_mon = mon - 1;
@@ -466,6 +465,7 @@ strptime_exec0(void **pc, const char *fmt, const char *str, size_t slen,
 	    if (gmt == 2) t -= gmtoff;
 	}
 	else {
+	    tm.tm_isdst = -1;
 	    r = find_time_t(&tm, gmt, &t);
 	    if (r) fail();
 	}
