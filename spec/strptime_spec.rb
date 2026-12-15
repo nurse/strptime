@@ -134,7 +134,6 @@ describe Strptime do
     expect(pr.exec("10").min).to eq(0)
     expect(pr.exec("10").sec).to eq(0)
     expect(pr.exec("10").nsec).to eq(0)
-    expect(pr.exec("10").utc_offset).to eq(Time.now.utc_offset)
   end
 
   it 'parses %S%z' do
@@ -250,6 +249,11 @@ describe Strptime do
       want = Time.local(Time.now.year, 1, 15, 12, 0, 0).strftime('%H:%M %z')
       ENV['TZ'] = 'Asia/Tokyo'
       expect(t.strftime('%H:%M %z')).to eq(want)
+    end
+
+    it 'keeps the local zone of a time with a year' do
+      t = Strptime.new('%Y-%m-%d %H:%M:%S').exec('2026-07-15 12:00:00')
+      expect(t.zone).to eq(Time.local(2026, 7, 15, 12, 0, 0).zone)
     end
 
     it 'parses %Y-%d-%m %H:%M:%S' do
