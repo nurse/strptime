@@ -422,6 +422,7 @@ strptime_exec0(void **pc, const char *fmt, const char *str, size_t slen,
 	time_t t;
 	int gmt = gmtoff >= INT_MAX-1 ? INT_MAX-gmtoff : 2;
 	const char *r;
+	int keep_wall_clock = 0;
 
 	/* overwrite time */
 	if (year != INT_MAX) {
@@ -452,7 +453,7 @@ strptime_exec0(void **pc, const char *fmt, const char *str, size_t slen,
 	    else {
 		long off;
 		localtime_with_gmtoff_zone(&ts.tv_sec, &tm, &off, NULL);
-		gmtoff = (int)off;
+		keep_wall_clock = 1;
 	    }
 	    if (mon != -1) goto setmonth;
 	    if (mday != -1) goto setmday;
@@ -468,6 +469,9 @@ strptime_exec0(void **pc, const char *fmt, const char *str, size_t slen,
 	else {
 	    r = find_time_t(&tm, gmt, &t);
 	    if (r) fail();
+	    /* The offset of today is wrong for a date in the other season, and the
+	       offset at t moves a time in a DST gap. Keep the parsed wall clock. */
+	    if (keep_wall_clock) gmtoff = (int)(timegm_noleapsecond(&tm) - t);
 	}
 	tsp->tv_sec = t;
 	tsp->tv_nsec = nsec;

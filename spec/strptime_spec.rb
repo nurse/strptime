@@ -210,6 +210,48 @@ describe Strptime do
     after do
       ENV['TZ'] = @tz
     end
+    # January and July are in different seasons, so one of them is in the
+    # other season from today on any day.
+    it 'gives a time without a year the UTC offset of its date' do
+      year = Time.now.year
+      pr = Strptime.new('%m-%d %H:%M:%S')
+      [1, 7].each do |mon|
+        want = Time.local(year, mon, 15, 12, 0, 0)
+        t = pr.exec(format('%02d-15 12:00:00', mon))
+        expect(t).to eq(want)
+        expect(t.utc_offset).to eq(want.utc_offset)
+      end
+    end
+
+    # Los Angeles and Sydney are never both outside DST, so the offset of today
+    # misses one of the two gaps on any day.
+    it 'keeps the parsed wall clock of a time without a year in a DST gap' do
+      fmt = '%m-%d %H:%M:%S'
+      pr = Strptime.new(fmt)
+      tested = false
+
+      [['America/Los_Angeles', 3, 8], ['Australia/Sydney', 10, 1]].each do |zone, mon, first_day|
+        ENV['TZ'] = zone
+        year = Time.now.year
+        day = (first_day..first_day + 6).find { |d| Time.local(year, mon, d).sunday? }
+        input = format('%02d-%02d 02:30:00', mon, day)
+        next if Time.local(year, mon, day, 2, 30).strftime(fmt) == input
+
+        tested = true
+        expect(pr.exec(input).strftime(fmt)).to eq(input), zone
+      end
+
+      skip 'No DST gap found' unless tested
+    end
+
+    # Do not read t before changing TZ: reading it would fix its offset there.
+    it 'keeps the UTC offset of a time without a year after TZ changes' do
+      t = Strptime.new('%m-%d %H:%M:%S').exec('01-15 12:00:00')
+      want = Time.local(Time.now.year, 1, 15, 12, 0, 0).strftime('%H:%M %z')
+      ENV['TZ'] = 'Asia/Tokyo'
+      expect(t.strftime('%H:%M %z')).to eq(want)
+    end
+
     it 'parses %Y-%d-%m %H:%M:%S' do
       pr = Strptime.new('%Y-%m-%d %H:%M:%S')
       expect(pr.exec('2016-12-11 00:00:00')).to eq(Time.local(2016,12,11,0,0,0))
