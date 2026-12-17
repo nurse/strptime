@@ -2,10 +2,7 @@
 
 [![Test](https://github.com/fluent/strptime/actions/workflows/test.yml/badge.svg)](https://github.com/fluent/strptime/actions/workflows/test.yml)
 
-
-Welcome to your new gem! In this directory, you'll find the files you need to be able to package up your Ruby library into a gem. Put your Ruby code in the file `lib/strptime`. To experiment with that code, run `bin/console` for an interactive prompt.
-
-TODO: Delete this and the text above, and describe your gem
+Strptime is a fast strptime and strftime engine for Ruby. It compiles a format once into instructions for a small VM. You can reuse the compiled object to parse or format many times.
 
 ## Installation
 
@@ -30,7 +27,7 @@ Or install it yourself as:
 ```ruby
 require 'strptime'
 parser = Strptime.new('%Y-%m-%dT%H:%M:%S%z')
-parser.exec('2015-12-25T12:34:56+09') #=> 2015-12-25 12:34:56 +09:00
+parser.exec('2015-12-25T12:34:56+09') #=> 2015-12-25 12:34:56 +0900
 parser.execi('2015-12-25T12:34:56+09') #=> 1451014496
 ```
 
@@ -48,6 +45,6 @@ formatter.execi(now.to_i)  # 2017-12-28T22:24:31.000 +0000
 
 1. Fork it ( https://github.com/fluent/strptime/fork )
 2. Create your feature branch (`git checkout -b my-new-feature`)
-3. Commit your changes (`git commit -am 'Add some feature'`)
+3. Commit your changes with a sign-off for the DCO check (`git commit -s -am 'Add some feature'`)
 4. Push to the branch (`git push origin my-new-feature`)
 5. Create a new Pull Request
